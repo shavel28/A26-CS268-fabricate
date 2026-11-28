@@ -82,7 +82,7 @@ BATAS_LAMA   = 40    # pesanan Selesai > 40 hari dianggap outlier dan dihapus
 
 ## Cara Menjalankan
 
-1. Siapkan Python dengan pustaka `pandas`, `numpy`, dan `openpyxl`.
+1. Siapkan Python dengan library `pandas`, `numpy`, dan `openpyxl`.
 2. Letakkan `data_nota_ageng_konveksi_dummy.xlsx` satu folder dengan notebook (atau unggah ke Google Colab).
 3. Jalankan semua sel dari atas ke bawah.
 4. Hasil tersimpan sebagai `data_nota_ageng_konveksi_bersih.xlsx` dan `.csv`. Di Google Colab, file otomatis diunduh.
