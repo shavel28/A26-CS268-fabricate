@@ -6,7 +6,7 @@ Notebook untuk membersihkan data nota pesanan Ageng Konveksi (sheet **Data Gabun
 
 | File | Keterangan |
 |---|---|
-| `wrangling_nota_ageng_konveksi_tanpa_log.ipynb` | Notebook pembersihan data |
+| `wrangling_nota_ageng_konveksi.ipynb` | Notebook pembersihan data |
 | `data_nota_ageng_konveksi_dummy.xlsx` | Data mentah (input) |
 | `data_nota_ageng_konveksi_bersih.xlsx` | Hasil bersih, format Excel (dibuat notebook) |
 | `data_nota_ageng_konveksi_bersih & Kamus_data.xlsx` | Hasil bersih dan Kamus Data |
