@@ -81,8 +81,8 @@ Membuat aplikasi web yang dipakai Ibu Dintje, dari tampilan sampai server.
 
 #### 🧑‍💻 Farkhan: Full-Stack
 Yang dikerjakan:
--
+- Bagian Back End
 
 #### 👩‍💻 Caroline: Full-Stack
 Yang dikerjakan:
--
+- Bagian Front End
