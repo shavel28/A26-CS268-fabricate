@@ -1,0 +1,31 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans Variable", Inter, sans-serif;
+
+  --color-page: #F7ECD4;
+  --color-card: #FFF5E1;
+  --color-header: #374B5E;
+  --color-primary: #49657A;
+  --color-border: #E6D7B9;
+  --color-border-strong: #DCC8A3;
+  --color-hover: #EFE2C6;
+  --color-hover-blue: #C5CFDA;
+  --color-chart-2: #8FA0B3;
+
+  --color-h3-bg: #F2D28B;     
+  --color-late-bg: #EBBDB4;
+  --color-done-bg: #CFE3CC;    
+  --color-new-bg: #C5CFDA;     
+
+  --color-h3-text: #6B4200;
+  --color-late-text: #7F2A20;
+  --color-done-text: #28552F;
+  --color-new-text: #374B5E;
+
+  --radius-card: 16px;
+  --radius-field: 8px;
+}
+
+body { @apply bg-page text-header font-sans; }
