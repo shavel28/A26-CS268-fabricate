@@ -1,6 +1,6 @@
 import { Route, Routes } from 'react-router-dom'
-import Navbar from './components/Navbar'
-import { ToastProvider } from './components/Toast'
+import Navbar from './components/navbar'
+import { ToastProvider } from './components/toast'
 import Dashboard from './pages/Dashboard'
 import Placeholder from './pages/Placeholder'
 
