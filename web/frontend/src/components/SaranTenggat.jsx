@@ -1,6 +1,6 @@
 import { Info, WandSparkles } from 'lucide-react'
 import Button from './Button'
-import Skeleton from './Skeleton'
+import Skeleton from './skeleton'
 import { formatTanggal } from '../lib/format'
 
 export default function SaranTenggat({ state, onUse, onRetry, className = '' }) {
