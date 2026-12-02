@@ -118,3 +118,5 @@ Tenggat = tanggal pesan + perkiraan hari.
 | Dasbor minta `model_estimasi.joblib` | Jalankan langkah 5 |
 | Library tidak ada | `py -m pip install -r requirements.txt` |
 | Dasbor menampilkan 284 pesanan | Filter masih Dummy; klik Atur ulang |
+
+Dasbor online: [dashboarda26cs268.streamlit.app](https://dashboarda26cs268.streamlit.app)
