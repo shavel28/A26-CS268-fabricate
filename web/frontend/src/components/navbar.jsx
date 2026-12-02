@@ -21,7 +21,7 @@ export default function Navbar({ notifCount = 3 }) {
     <header className="sticky top-0 z-40 bg-header text-cream">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 md:px-6">
         
-        //kiri
+        
         <div className="flex items-center gap-2">
             <button
             className="-ml-2 grid size-11 place-items-center rounded-field hover:bg-white/10 md:hidden"
@@ -38,7 +38,7 @@ export default function Navbar({ notifCount = 3 }) {
             </Link>
         </div>
 
-        //tengah
+        
         <nav className="hidden items-center gap-8 md:flex" aria-label="Menu utama">
             {MENU.map((m) => (
             <NavLink key={m.to} to={m.to} end={m.end} className={linkCls}>
@@ -47,7 +47,7 @@ export default function Navbar({ notifCount = 3 }) {
             ))}
         </nav>
 
-        /kanan
+        
         <div className="flex items-center gap-1 sm:gap-3">
             <Link
             to="/pesanan/baru"

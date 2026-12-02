@@ -8,6 +8,7 @@
   --color-card: #FFF5E1;
   --color-header: #374B5E;
   --color-primary: #49657A;
+  --color-cream: #FFF5E1;
   --color-border: #E6D7B9;
   --color-border-strong: #DCC8A3;
   --color-hover: #EFE2C6;
@@ -28,4 +29,8 @@
   --radius-field: 8px;
 }
 
-body { @apply bg-page text-header font-sans; }
+@layer base {
+  html {
+    @apply bg-page text-header font-sans;
+  }
+}
