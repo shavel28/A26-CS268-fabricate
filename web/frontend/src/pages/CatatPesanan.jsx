@@ -80,7 +80,7 @@ export default function CatatPesanan() {
         } catch {
             if (!cancelled) setResult({ key, status: 'error' })
         }
-        }, 400) // tunggu sebentar agar tidak memanggil API di setiap ketikan
+        }, 400)
         return () => {
         cancelled = true
         clearTimeout(t)

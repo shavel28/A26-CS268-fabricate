@@ -38,7 +38,6 @@ export default function Dashboard() {
 
   const [reloadKey, setReloadKey] = useState(0)
 
-  // Ambil data. Hanya memanggil setState di dalam callback (setelah data datang), bukan langsung di body effect.
   useEffect(() => {
     let cancelled = false
     Promise.all([getDashboardSummary(), getOrders()])
