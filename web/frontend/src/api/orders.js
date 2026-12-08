@@ -33,3 +33,31 @@ export async function createOrder(data) {
     mockOrders.push(order)
     return order
 }
+
+const initialOrders = structuredClone(mockOrders)
+
+export async function updateOrder(id, data) {
+    await simulate(null, 800)
+    const i = mockOrders.findIndex((o) => o.id === id)
+    if (i === -1) throw new Error('Pesanan tidak ditemukan.')
+    mockOrders[i] = {
+        ...mockOrders[i],
+        product_name: data.model_name || labelOf(PRODUCTS, data.product),
+        quantity: data.quantity,
+        deadline: data.deadline,
+    }
+    return structuredClone(mockOrders[i])
+}
+
+export async function deleteOrder(id) {
+    await simulate(null, 500)
+    const i = mockOrders.findIndex((o) => o.id === id)
+    if (i !== -1) mockOrders.splice(i, 1)
+    return { id }
+}
+
+export async function resetOrders() {
+    await simulate(null, 500)
+    mockOrders.splice(0, mockOrders.length, ...structuredClone(initialOrders))
+    return structuredClone(mockOrders)
+}
