@@ -21,14 +21,14 @@ function Metric({ label, value, hint }) {
         </div>
         </div>
     )
-    }
+}
 
-    function RecapTable({ title, firstCol, rows, highlightFirst = false }) {
+function RecapTable({ title, firstCol, rows, highlightFirst = false }) {
     return (
         <section className="rounded-card border border-border bg-card p-4 md:p-6">
         <h2 className="mb-4 text-xl font-semibold">{title}</h2>
         <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm">
+            <table className="w-full min-w-105 text-sm">
             <thead>
                 <tr className="border-b border-border-strong text-left text-primary">
                 <th className="py-3 pr-3 font-semibold">{firstCol}</th>
@@ -56,15 +56,15 @@ function Metric({ label, value, hint }) {
         </div>
         </section>
     )
-    }
+}
 
-    export default function Rekap() {
+export default function Rekap() {
     const toast = useToast()
     const { orders, state, error, reload, today } = useOrders()
     const [period, setPeriod] = useState('semua')
 
     const months = useMemo(() => monthOptions(orders), [orders])
-    // "semua" atau bulan yang ada di daftar bulan. Jika tidak, default ke "semua"  
+    // Bila bulan yang dipilih sudah tidak punya pesanan (mis. pesanannya dihapus), kembali ke Semua.
     const activePeriod = period === 'semua' || months.some((m) => m.value === period) ? period : 'semua'
 
     const filtered = useMemo(
@@ -86,8 +86,8 @@ function Metric({ label, value, hint }) {
         }
     }
 
-    return (
-        <main className="mx-auto max-w-[1440px] px-4 pb-32 pt-6 md:px-6 md:pb-10">
+return (
+    <main className="mx-auto max-w-360 px-4 pb-32 pt-6 md:px-6 md:pb-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <h1 className="text-2xl font-semibold">Rekap Pesanan</h1>
             <div className="flex flex-wrap items-end gap-3">
@@ -155,6 +155,6 @@ function Metric({ label, value, hint }) {
             </p>
             </div>
         )}
-        </main>
+    </main>
     )
 }
