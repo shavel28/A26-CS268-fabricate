@@ -1,20 +1,32 @@
 import { Route, Routes } from 'react-router-dom'
-import Navbar from './components/navbar'
+import AdminLayout from './components/AdminLayout' 
 import { ToastProvider } from './components/toast'
+import Bantuan from './pages/Bantuan'
+import CatatPesanan from './pages/CatatPesanan'
 import Dashboard from './pages/Dashboard'
-import Placeholder from './pages/Placeholder'
+import Katalog from './pages/Katalog'
+import KatalogPublik from './pages/KatalogPublik'
+import NotFound from './pages/NotFound'
+import Pesanan from './pages/Pesanan'
+import Rekap from './pages/Rekap'
+
 
 export default function App() {
   return (
     <ToastProvider>
-      <Navbar />
       <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/pesanan" element={<Placeholder title="Pesanan" />} />
-        <Route path="/pesanan/baru" element={<Placeholder title="Catat Pesanan" />} />
-        <Route path="/rekap" element={<Placeholder title="Rekap" />} />
-        <Route path="/katalog" element={<Placeholder title="Katalog Produk" />} />
-        <Route path="*" element={<Placeholder title="Halaman tidak ditemukan" />} />
+        <Route path="/katalog/publik" element={<KatalogPublik />} />
+
+        <Route element={<AdminLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/pesanan" element={<Pesanan />} />
+          <Route path="/pesanan/baru" element={<CatatPesanan />} />
+          <Route path="/pesanan/:id/ubah" element={<CatatPesanan />} />
+          <Route path="/rekap" element={<Rekap />} />
+          <Route path="/katalog" element={<Katalog />} />
+          <Route path="/bantuan" element={<Bantuan />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </ToastProvider>
   )

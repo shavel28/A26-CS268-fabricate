@@ -5,6 +5,8 @@ const VARIANTS = {
     primary: 'bg-primary text-cream hover:bg-header',
     outline: 'border border-primary text-primary hover:bg-hover',
     text: 'text-primary hover:bg-hover',
+    danger: 'border border-late-text text-late-text hover:bg-late-bg/50',
+    dangerSolid: 'bg-late-text text-cream hover:brightness-110',
 }
 
 export default function Button({ variant = 'primary', loading = false, disabled, children, className = '', ...props }) {
