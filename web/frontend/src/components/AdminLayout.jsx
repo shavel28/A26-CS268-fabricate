@@ -1,0 +1,26 @@
+import { useEffect } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import Navbar from './navbar'
+import BottomNav from './BottomNav'
+import FloatingAdd from './FloatingAdd'
+import { OrdersProvider } from './OrdersProvider'
+
+export default function AdminLayout() {
+    const { pathname } = useLocation()
+
+    useEffect(() => {
+        window.scrollTo(0, 0)
+    }, [pathname])
+
+    const isForm = pathname === '/pesanan/baru' || /^\/pesanan\/[^/]+\/ubah$/.test(pathname)
+    const showFab = pathname === '/' || pathname === '/pesanan'
+
+    return (
+        <OrdersProvider>
+        <Navbar />
+        <Outlet />
+        {!isForm && <BottomNav />}
+        {showFab && <FloatingAdd />}
+        </OrdersProvider>
+    )
+}
