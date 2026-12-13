@@ -51,7 +51,7 @@ def get_orders():
         # Filter berdasarkan status
         if status:
             allowed_statuses = [
-                "menunggu",
+                "baru",
                 "diproses",
                 "selesai"
             ]
@@ -111,37 +111,7 @@ def get_orders():
             Order.id.desc()
         ).all()
 
-        data = []
-
-        for order in orders:
-            data.append({
-                "id": order.id,
-                "order_code": order.order_code,
-                "customer": {
-                    "id": order.customer.id,
-                    "name": order.customer.name,
-                    "whatsapp_number": order.customer.whatsapp_number
-                },
-                "order_date": (
-                    order.order_date.isoformat()
-                    if order.order_date else None
-                ),
-                "target_date": (
-                    order.target_date.isoformat()
-                    if order.target_date else None
-                ),
-                "status": order.status,
-                "total_amount": float(order.total_amount),
-                "details": [
-                    {
-                        "product_name": detail.product_name,
-                        "quantity": detail.quantity,
-                        "unit_price": float(detail.unit_price),
-                        "subtotal": float(detail.subtotal)
-                    }
-                    for detail in order.details
-                ]
-            })
+        data = [serialize(o) for o in orders]
 
         # Menghitung rekap berdasarkan hasil filter
         total_amount = sum(
@@ -170,168 +140,83 @@ def get_orders():
 
 
 # ==================================================
-# POST: Membuat pesanan baru
+# POST/PUT/DELETE: Membuat, mengubah, menghapus pesanan
 # ==================================================
-@order_bp.route("/api/orders", methods=["POST"])
-def create_order():
+KEYS = {"daster": "Daster", "gamis": "Gamis", "kaos": "Kaos", "atasan_jersey": "Atasan Jersey"}
+
+
+def serialize(o):
+    d = o.details[0] if o.details else None
+    name = d.product.name if d and d.product else ""
+    return {
+        "id": o.id, "order_code": o.order_code,
+        "customer": {"id": o.customer.id, "name": o.customer.name,
+                     "whatsapp_number": o.customer.whatsapp_number},
+        "customer_type": o.customer_type or "", "source": o.source or "", "notes": o.notes or "",
+        "order_date": o.order_date.date().isoformat() if o.order_date else None,
+        "target_date": o.target_date.isoformat() if o.target_date else None,
+        "status": o.status, "total_amount": float(o.total_amount),
+        "product": next((k for k, v in KEYS.items() if v == name), ""),
+        "details": [{"product_name": x.product_name, "quantity": x.quantity,
+                     "unit_price": float(x.unit_price), "subtotal": float(x.subtotal)}
+                    for x in o.details],
+    }
+
+
+def save_order(order):
     data = request.get_json(silent=True) or {}
-
-    customer_id = data.get("customer_id")
-    items = data.get("items")
-    target_date = data.get("target_date")
-    notes = data.get("notes")
-
-    # Validasi pelanggan
-    if not isinstance(customer_id, int) or isinstance(customer_id, bool):
-        return {
-            "success": False,
-            "message": "ID pelanggan harus berupa angka"
-        }, 400
-
-    customer = db.session.get(Customer, customer_id)
-
-    if customer is None:
-        return {
-            "success": False,
-            "message": "Pelanggan tidak ditemukan"
-        }, 404
-
-    # Validasi daftar produk
-    if not isinstance(items, list) or len(items) == 0:
-        return {
-            "success": False,
-            "message": "Pesanan harus memiliki minimal satu produk"
-        }, 400
-
-    # Validasi tanggal target
-    parsed_target_date = None
-
-    if target_date:
-        try:
-            parsed_target_date = datetime.strptime(
-                target_date, "%Y-%m-%d"
-            ).date()
-
-        except (ValueError, TypeError):
-            return {
-                "success": False,
-                "message": "Format target_date harus YYYY-MM-DD"
-            }, 400
-
-    # Validasi dan hitung detail produk
-    order_details = []
-    total_amount = Decimal("0.00")
-
-    for item in items:
-        if not isinstance(item, dict):
-            return {
-                "success": False,
-                "message": "Format item pesanan tidak valid"
-            }, 400
-
-        product_id = item.get("product_id")
-        quantity = item.get("quantity")
-
-        if (
-            not isinstance(product_id, int)
-            or isinstance(product_id, bool)
-            or not isinstance(quantity, int)
-            or isinstance(quantity, bool)
-            or quantity <= 0
-        ):
-            return {
-                "success": False,
-                "message": "ID produk dan jumlah harus berupa angka yang valid"
-            }, 400
-
-        product = db.session.get(Product, product_id)
-
-        if product is None or not product.is_active:
-            return {
-                "success": False,
-                "message": f"Produk dengan ID {product_id} tidak tersedia"
-            }, 404
-
-        unit_price = Decimal(str(product.price))
-        subtotal = unit_price * quantity
-
-        order_details.append({
-            "product_id": product.id,
-            "product_name": product.name,
-            "quantity": quantity,
-            "unit_price": unit_price,
-            "subtotal": subtotal
-        })
-
-        total_amount += subtotal
-
-    # Membuat kode dan token pesanan
-    order_code = (
-        f"ORD-{datetime.now().strftime('%Y%m%d%H%M%S')}-"
-        f"{secrets.token_hex(2).upper()}"
-    )
-
-    tracking_token = secrets.token_hex(32)
-
-    # Membuat objek pesanan
-    order = Order(
-        order_code=order_code,
-        customer_id=customer.id,
-        tracking_token=tracking_token,
-        target_date=parsed_target_date,
-        status="menunggu",
-        notes=notes,
-        total_amount=total_amount
-    )
-
     try:
+        name = str(data["customer_name"]).strip()
+        product = Product.query.filter_by(name=KEYS[data["product"]]).first()
+        qty, price = int(data["quantity"]), Decimal(str(data["unit_price"]))
+        ordered = datetime.strptime(data["order_date"], "%Y-%m-%d")
+        target = datetime.strptime(data["deadline"], "%Y-%m-%d").date()
+        if not name or not product or qty <= 0 or not price.is_finite() or price <= 0 or target < ordered.date():
+            raise ValueError
+    except (KeyError, ValueError, TypeError, ArithmeticError):
+        return {"success": False, "message": "Data pesanan belum lengkap atau tidak valid"}, 400
+
+    new = order is None
+    if new:
+        order = Order(order_code=secrets.token_hex(8), tracking_token=secrets.token_hex(32),
+                      status="baru", customer=Customer(name=name))
+        order.status_history.append(OrderStatusHistory(status="baru", description="Pesanan berhasil dibuat"))
         db.session.add(order)
+    with db.session.no_autoflush:
+        order.customer.name = name
+        order.customer_type = data.get("customer_type")
+        order.source = data.get("source")
+        order.notes = str(data.get("notes") or "").strip()
+        order.order_date, order.target_date = ordered, target
+        order.total_amount = qty * price
+        order.details = [OrderDetail(product=product, quantity=qty, unit_price=price, subtotal=qty * price,
+                                     product_name=str(data.get("model_name") or "").strip() or product.name)]
+    try:
         db.session.flush()
-
-        # Menyimpan rincian produk
-        for detail in order_details:
-            order_detail = OrderDetail(
-                order_id=order.id,
-                product_id=detail["product_id"],
-                product_name=detail["product_name"],
-                quantity=detail["quantity"],
-                unit_price=detail["unit_price"],
-                subtotal=detail["subtotal"]
-            )
-
-            db.session.add(order_detail)
-
-        # Menyimpan status awal
-        history = OrderStatusHistory(
-            order_id=order.id,
-            status="menunggu",
-            description="Pesanan berhasil dibuat"
-        )
-
-        db.session.add(history)
+        if new:
+            order.order_code = f"ORD{order.id:03d}"
         db.session.commit()
-
-        return {
-            "success": True,
-            "message": "Pesanan berhasil dibuat",
-            "data": {
-                "id": order.id,
-                "order_code": order.order_code,
-                "customer_name": customer.name,
-                "status": order.status,
-                "total_amount": float(order.total_amount),
-                "tracking_token": order.tracking_token,
-                "tracking_path": f"/track/{order.tracking_token}"
-            }
-        }, 201
-
     except Exception:
         db.session.rollback()
+        return {"success": False, "message": "Pesanan belum tersimpan"}, 500
+    return {"success": True, "data": serialize(order)}, 201 if new else 200
 
-        return {
-            "success": False,
-            "message": "Gagal membuat pesanan"
-        }, 500
+
+@order_bp.route("/api/orders", methods=["POST"])
+def create_order():
+    return save_order(None)
+
+
+@order_bp.route("/api/orders/<int:order_id>", methods=["PUT", "DELETE"])
+def change_order(order_id):
+    order = db.session.get(Order, order_id)
+    if order is None:
+        return {"success": False, "message": "Pesanan tidak ditemukan"}, 404
+    if request.method == "PUT":
+        return save_order(order)
+    db.session.delete(order)
+    db.session.commit()
+    return {"success": True}
 
 
 # ==================================================
@@ -357,7 +242,7 @@ def update_order_status(order_id):
         new_status = data["status"].strip().lower()
 
         allowed_statuses = [
-            "menunggu",
+            "baru",
             "diproses",
             "selesai"
         ]
@@ -365,7 +250,7 @@ def update_order_status(order_id):
         if new_status not in allowed_statuses:
             return {
                 "success": False,
-                "message": "Status harus menunggu, diproses, atau selesai"
+                "message": "Status harus baru, diproses, atau selesai"
             }, 400
 
         order = db.session.get(Order, order_id)
@@ -651,7 +536,7 @@ def export_orders():
 
         # Filter status
         if status:
-            valid_statuses = ["menunggu", "diproses", "selesai"]
+            valid_statuses = ["baru", "diproses", "selesai"]
 
             if status not in valid_statuses:
                 return {
