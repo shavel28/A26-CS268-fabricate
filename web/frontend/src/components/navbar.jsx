@@ -1,6 +1,7 @@
+import HeaderMenus from './HeaderMenus'
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { Bell, CircleHelp, Layers, Menu, Plus, X } from 'lucide-react'
+import { CircleHelp, Menu, Plus, X } from 'lucide-react'
 
 const MENU = [
     { to: '/', label: 'Dashboard', end: true },
@@ -14,7 +15,7 @@ const linkCls = ({ isActive }) =>
     isActive ? 'font-semibold text-cream after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-hover-blue' : 'text-cream/70 hover:text-cream'
     }`
 
-export default function Navbar({ notifCount = 3 }) {
+export default function Navbar() {
     const [open, setOpen] = useState(false)
 
     return (
@@ -31,9 +32,7 @@ export default function Navbar({ notifCount = 3 }) {
             {open ? <X /> : <Menu />}
             </button>
             <Link to="/" className="flex items-center gap-2 text-lg font-bold">
-            <span className="grid size-8 place-items-center rounded-lg bg-cream text-header">
-                <Layers className="size-5" aria-hidden />
-            </span>
+            <img src="/logo.svg" alt="" className="size-8 rounded-md ring-1 ring-cream/40" />
             Fabricate
             </Link>
         </div>
@@ -55,18 +54,10 @@ export default function Navbar({ notifCount = 3 }) {
             >
             <Plus className="size-4" aria-hidden /> Catat Pesanan
             </Link>
-            <button aria-label="Bantuan" className="hidden size-11 place-items-center rounded-field hover:bg-white/10 sm:grid">
+            <Link to="/bantuan" aria-label="Bantuan" className="hidden size-11 place-items-center rounded-field hover:bg-white/10 sm:grid">
             <CircleHelp />
-            </button>
-            <button aria-label={`Notifikasi, ${notifCount} pesanan perlu perhatian`} className="relative grid size-11 place-items-center rounded-field hover:bg-white/10">
-            <Bell />
-            {notifCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-h3-bg text-[11px] font-bold text-h3-text">
-                    {notifCount}
-                </span>
-            )}
-            </button>
-            <button aria-label="Profil" className="hidden size-10 rounded-full border border-white/30 bg-primary sm:block" />
+            </Link>
+            <HeaderMenus />
             </div>
         </div>
 

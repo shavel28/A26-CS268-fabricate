@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation, Navigate } from 'react-router-dom'
+import { getToken } from '../lib/auth'
 import Navbar from './navbar'
 import BottomNav from './BottomNav'
 import FloatingAdd from './FloatingAdd'
@@ -11,6 +12,8 @@ export default function AdminLayout() {
     useEffect(() => {
         window.scrollTo(0, 0)
     }, [pathname])
+
+    if (!getToken()) return <Navigate to="/masuk" replace />
 
     const isForm = pathname === '/pesanan/baru' || /^\/pesanan\/[^/]+\/ubah$/.test(pathname)
     const showFab = pathname === '/' || pathname === '/pesanan'

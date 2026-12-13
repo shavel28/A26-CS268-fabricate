@@ -1,7 +1,7 @@
 // Tautan dasbor Streamlit (tim Data Science)
 export const STREAMLIT_URL = import.meta.env.VITE_STREAMLIT_URL || 'https://dashboarda26cs268.streamlit.app/'
 
-const rawWa = (import.meta.env.VITE_WA_NUMBER || '').replace(/\D/g, '')
+const rawWa = (window.__WA__ || import.meta.env.VITE_WA_NUMBER || '').replace(/\D/g, '')
 export const WA_NUMBER = rawWa.startsWith('0') ? `62${rawWa.slice(1)}` : rawWa
 
 // Tautan wa.me.

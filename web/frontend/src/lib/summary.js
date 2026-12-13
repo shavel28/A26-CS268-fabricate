@@ -1,4 +1,4 @@
-import { addDays, formatBulan } from './format'
+import { formatBulan } from './format'
 import { getDeadlineFlag } from './deadline'
 import { PRODUCTS, labelOf } from './options'
 
@@ -13,29 +13,6 @@ export function summarize(orders, today) {
         if (flag === 'terlambat') late++
     }
     return { total: orders.length, active, near, late }
-}
-
-// Senin dari minggu yang memuat tanggal iso
-function mondayOf(iso) {
-    const [y, m, d] = iso.split('-').map(Number)
-    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay() // 0 = Minggu
-    return addDays(iso, -((dow + 6) % 7))
-}
-
-// Jumlah pesanan baru per minggu (menurut tanggal pesan), minggu terbaru di paling kanan.
-export function weeklyCounts(orders, today, weeks = 4) {
-    const thisMonday = mondayOf(today)
-    const starts = Array.from({ length: weeks }, (_, i) => addDays(thisMonday, -7 * (weeks - 1 - i)))
-    const counts = starts.map(() => 0)
-    for (const o of orders) {
-        const start = mondayOf(o.order_date)
-        const idx = starts.indexOf(start)
-        if (idx >= 0) counts[idx]++
-    }
-    return starts.map((start, i) => {
-        const [, m, d] = start.split('-').map(Number)
-        return { start, label: `${d}/${m}`, count: counts[i] }
-    })
 }
 
 export const monthOf = (iso) => iso.slice(0, 7)
