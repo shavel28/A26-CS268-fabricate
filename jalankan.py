@@ -1,3 +1,4 @@
+"""Menyiapkan dan menjalankan Fabricate:  py jalankan.py  (Mac/Linux: python3 jalankan.py)"""
 import os
 import secrets
 import subprocess
