@@ -31,7 +31,7 @@ export default function SaranTenggat({ state, onUse, onRetry, className = '' }) 
           </Button>
           <p className="mt-4 flex gap-2 text-sm text-primary">
             <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-            Perkiraan berdasarkan nota sebelumnya, bukan kepastian.
+            Biasanya {data.range[0]}–{data.range[1]} hari untuk pesanan seukuran ini. Bukan kepastian.{data.samples < 3 && ' Data produk ini masih sedikit.'}
           </p>
         </div>
       )}

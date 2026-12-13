@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createOrder, deleteOrder, getOrders, resetOrders, today, updateOrder, updateOrderStatus } from '../api/orders'
+import { createOrder, deleteOrder, getOrders, today, updateOrder, updateOrderStatus } from '../api/orders'
 import { getErrorMessage } from '../api/client'
 import { OrdersContext } from './useOrders'
 
@@ -55,13 +55,9 @@ export function OrdersProvider({ children }) {
         setOrders((l) => l.filter((o) => o.id !== id))
     }, [])
 
-    const resetDemo = useCallback(async () => {
-        setOrders(await resetOrders())
-    }, [])
-
     const value = useMemo(
-        () => ({ orders, state, error, reload, add, edit, changeStatus, remove, resetDemo, today: today() }),
-        [orders, state, error, reload, add, edit, changeStatus, remove, resetDemo],
+        () => ({ orders, state, error, reload, add, edit, changeStatus, remove, today: today() }),
+        [orders, state, error, reload, add, edit, changeStatus, remove],
     )
 
     return <OrdersContext.Provider value={value}>{children}</OrdersContext.Provider>

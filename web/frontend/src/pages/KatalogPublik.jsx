@@ -1,67 +1,78 @@
-import { useEffect } from 'react'
-import { MapPin, MessageCircle } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, MessageCircle } from 'lucide-react'
 import ProductVisual from '../components/ProductVisual'
-import { CATALOG } from '../lib/catalog'
+import { priceLabel, useCatalog } from '../api/catalog'
 import { BUSINESS, waLink } from '../lib/config'
 
-// Tampilan untuk calon pelanggan (tautan yang dibagikan lewat WhatsApp). Tanpa menu pemilik usaha.
+function Order({ name }) {
+    const text = name ? `Halo ${BUSINESS.name}, saya tertarik memesan ${name}.` : `Halo ${BUSINESS.name}, saya ingin bertanya.`
+    return (
+        <a href={waLink(text)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-field bg-primary px-4 text-sm font-semibold text-cream">
+            <MessageCircle className="size-4" aria-hidden /> {name ? 'Pesan via WhatsApp' : 'Hubungi via WhatsApp'}
+        </a>
+    )
+}
+
+// Daftar katalog dan detail produk untuk calon pelanggan.
 export default function KatalogPublik() {
-  useEffect(() => {
-    const previous = document.title
-    document.title = `Katalog ${BUSINESS.name}`
-    return () => {
-      document.title = previous
-    }
-  }, [])
+    const { id } = useParams()
+    const { items, state, error, reload } = useCatalog()
+    const [category, setCategory] = useState('Semua')
+    const product = items.find((p) => String(p.id) === id)
+    const categories = ['Semua', ...new Set(items.map((p) => p.category))]
+    const selected = categories.includes(category) ? category : 'Semua'
 
-  const greeting = `Halo ${BUSINESS.name}, saya ingin bertanya tentang pesanan.`
-
-  return (
-    <div className="min-h-svh">
-      <header className="bg-header text-cream">
-        <div className="mx-auto max-w-[1100px] px-4 pb-10 pt-12 md:px-6 md:pb-14 md:pt-16">
-          <h1 className="text-3xl font-bold md:text-5xl">{BUSINESS.name}</h1>
-          <p className="mt-3 max-w-xl text-base text-cream/85 md:text-lg">{BUSINESS.tagline}.</p>
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-cream/70">
-            <MapPin className="size-4" aria-hidden /> {BUSINESS.city}
-          </p>
-          <a
-            href={waLink(greeting)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-field bg-cream px-5 text-base font-semibold text-header hover:bg-white"
-          >
-            <MessageCircle className="size-5" aria-hidden /> Tanya via WhatsApp
-          </a>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1100px] px-4 py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] md:px-6 md:py-12">
-        <h2 className="mb-5 text-xl font-semibold md:text-2xl">Produk kami</h2>
-        <div className="grid gap-4 sm:grid-cols-2 md:gap-6">
-          {CATALOG.map((p) => (
-            <article key={p.id} className="flex flex-col overflow-hidden rounded-card border border-border bg-card">
-              <ProductVisual product={p} className="aspect-[16/10]" />
-              <div className="flex flex-1 flex-col gap-4 p-5">
-                <div>
-                  <h3 className="text-lg font-semibold">{p.name}</h3>
-                  <p className="mt-1 text-sm text-primary">{p.description}</p>
-                </div>
-                <a
-                  href={waLink(`Halo ${BUSINESS.name}, saya tertarik memesan ${p.name}. Boleh minta info model, harga, dan lama pengerjaannya?`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                    className="mt-auto inline-flex min-h-12 items-center justify-center gap-2 rounded-field bg-primary px-4 text-base font-semibold text-cream hover:bg-header"
-                    >
-                    <MessageCircle className="size-5" aria-hidden /> Pesan via WhatsApp
-                    </a>
-                </div>
+    return (
+        <main className="mx-auto max-w-[1100px] space-y-5 px-4 py-6">
+            {id ? (
+                <Link to="/katalog/publik" className="inline-flex min-h-11 items-center gap-2 text-sm"><ArrowLeft className="size-4" aria-hidden /> Kembali ke katalog</Link>
+            ) : (
+                <header className="flex flex-wrap items-center gap-4 rounded-card border border-border bg-card p-4">
+                    <img src="/logo.svg" alt="" className="size-14 rounded-lg" />
+                    <div className="min-w-48 flex-1">
+                        <h1 className="text-2xl font-bold">{BUSINESS.name}</h1>
+                        <p className="text-sm text-primary">{BUSINESS.tagline}, {BUSINESS.city}.</p>
+                    </div>
+                    <Order />
+                </header>
+            )}
+            {state === 'loading' && <p>Memuat katalog...</p>}
+            {state === 'error' && <p role="alert">{error} <button onClick={reload} className="underline">Coba lagi</button></p>}
+            {state === 'ready' && id && !product && <p>Produk tidak ditemukan.</p>}
+            {product && (
+                <article className="grid gap-4 md:grid-cols-2">
+                    <ProductVisual product={product} className="aspect-square rounded-card" />
+                    <div className="flex flex-col gap-4 self-start rounded-card border border-border bg-card p-5">
+                        <h1 className="text-2xl font-semibold">{product.name}</h1>
+                        <p className="font-semibold">{priceLabel(product)}</p>
+                        <p className="whitespace-pre-line text-primary">{product.description}</p>
+                        <p className="text-sm text-primary">Harga akhir mengikuti ukuran dan jumlah pesanan.</p>
+                        <Order name={product.name} />
+                    </div>
                 </article>
-            ))}
-            </div>
-
-            <p className="mt-8 text-sm text-primary">Harga mengikuti model dan jumlah pesanan. Tanyakan lewat WhatsApp untuk mendapat penawaran.</p>
+            )}
+            {!id && (
+                <>
+                    <div className="flex gap-2 overflow-x-auto">
+                        {categories.map((c) => <button key={c} aria-pressed={selected === c} onClick={() => setCategory(c)} className={`min-h-11 shrink-0 rounded-full border px-4 text-sm ${selected === c ? 'border-primary bg-primary text-cream' : 'border-border-strong bg-card'}`}>{c}</button>)}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+                        {items.filter((p) => selected === 'Semua' || p.category === selected).map((p) => (
+                            <article key={p.id} className="flex flex-col gap-3 rounded-card border border-border bg-card p-3">
+                                <Link to={`/katalog/publik/${p.id}`} className="flex-1">
+                                    <ProductVisual product={p} className="aspect-square rounded-field" />
+                                    <h2 className="mt-3 font-semibold">{p.name}</h2>
+                                    <p className="line-clamp-2 text-sm text-primary">{p.description}</p>
+                                    <p className="mt-2 text-sm font-semibold">{priceLabel(p)}</p>
+                                </Link>
+                                <Order name={p.name} />
+                            </article>
+                        ))}
+                    </div>
+                </>
+            )}
+            <footer className="rounded-card border border-border bg-card p-4 text-center text-sm"><b>{BUSINESS.name}</b><p>{BUSINESS.city}, Jawa Timur</p></footer>
         </main>
-        </div>
     )
 }

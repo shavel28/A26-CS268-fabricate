@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import Button from '../components/Button'
 import SaranTenggat from '../components/SaranTenggat'
 import { DateField, SelectField, TextAreaField, TextField } from '../components/Formfields'
 import { useToast } from '../components/useToast'
-import { createOrder, today } from '../api/orders'
+import Skeleton from '../components/skeleton'
+import { useOrders } from '../components/useOrders'
+import { today } from '../api/orders'
 import { getDeadlineSuggestion } from '../api/suggestions'
 import { formatRibuan, formatRupiah } from '../lib/format'
 import { CUSTOMER_TYPES, PRODUCTS, SOURCES } from '../lib/options'
@@ -29,9 +31,20 @@ function validate(f) {
 const digitsOnly = (v) => v.replace(/\D/g, '')
 
 export default function CatatPesanan() {
+    const { id } = useParams()
+    const { orders, state, error } = useOrders()
+    if (!id) return <OrderForm />
+    const order = orders.find((o) => o.id === id)
+    if (order) return <OrderForm key={id} order={order} />
+    if (state === 'loading') return <Skeleton className="m-6 h-96" />
+    return <p className="p-6">{error || 'Pesanan tidak ditemukan.'}</p>
+}
+
+function OrderForm({ order: existing }) {
+    const { add, edit } = useOrders()
     const toast = useToast()
     const navigate = useNavigate()
-    const [form, setForm] = useState({
+    const [form, setForm] = useState(() => existing ? { ...existing, model_name: existing.product_name, quantity: String(existing.quantity), unit_price: String(existing.unit_price) } : {
     customer_name: '',
     customer_type: '',
     source: '',
@@ -104,12 +117,13 @@ export default function CatatPesanan() {
     }
     setSaving(true)
     try {
-        const order = await createOrder({
+        const payload = {
         ...form,
         customer_name: form.customer_name.trim(),
         quantity,
         unit_price: Number(form.unit_price),
-        })
+        }
+        const order = existing ? await edit(existing.id, payload) : await add(payload)
         toast.success(`Pesanan ${order.id} tersimpan`)
         navigate('/pesanan')
     } catch {
@@ -123,7 +137,7 @@ export default function CatatPesanan() {
         <Link to="/pesanan" className="inline-flex min-h-11 items-center gap-2 text-sm text-primary hover:underline">
             <ArrowLeft className="size-4" aria-hidden /> Kembali ke daftar pesanan
         </Link>
-        <h1 className="mb-4 text-2xl font-semibold">Catat Pesanan</h1>
+        <h1 className="mb-4 text-2xl font-semibold">{existing ? 'Ubah Pesanan' : 'Catat Pesanan'}</h1>
 
         <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
             <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 md:p-6">
@@ -157,7 +171,6 @@ export default function CatatPesanan() {
             Total: {formatRupiah(total)}
         </p>
 
-          //phone
         <SaranTenggat state={suggestion} onUse={useSuggestion} onRetry={() => setRetry((r) => r + 1)} className="lg:hidden" />
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -167,7 +180,6 @@ export default function CatatPesanan() {
 
         <TextAreaField id="notes" label="Catatan" placeholder="Contoh: warna kancing hitam, bordir nama sekolah" {...bind('notes')} />
 
-          //desktop
         <div className="flex items-center justify-end gap-3 max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-border-strong max-lg:bg-card max-lg:p-4 lg:pt-4">
             <Link to="/pesanan" className="inline-flex min-h-11 items-center px-4 text-base font-medium text-primary hover:underline">
             Batal

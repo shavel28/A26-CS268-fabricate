@@ -1,18 +1,20 @@
 import { BUSINESS } from '../lib/config'
+import { priceLabel } from './catalog'
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+export const STYLES = ['Santai', 'Formal', 'Ajakan beli']
+const TEXT = {
+    Santai: [['Halo Kak! Ada yang baru nih.', 'Lagi cari baju yang nyaman? Cek ini yuk.'], ['Tanya-tanya dulu juga boleh, langsung chat ya.', 'Yuk ngobrol lewat WhatsApp.']],
+    Formal: [[`${BUSINESS.name} menerima pesanan berikut.`, `Dengan hormat, kami memperkenalkan produk ${BUSINESS.name}.`], ['Untuk pemesanan, silakan hubungi kami melalui WhatsApp.', 'Kami siap melayani perorangan, sekolah, dan instansi.']],
+    'Ajakan beli': [['Saatnya pesan sekarang!', 'Jangan tunggu mepet acara!'], ['Pesan sekarang lewat WhatsApp.', 'Amankan jadwal jahit Anda, chat kami hari ini.']],
+}
+const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
-// Draf caption dari template.  
-const TEMPLATES = [
-    (p) => `${p.name} dari ${BUSINESS.name}, ${BUSINESS.city}.\n\n${p.description}\n\nPesan sekarang lewat WhatsApp. Tanyakan model, harga, dan lama pengerjaan.`,
-    (p) => `Cari ${p.name.toLowerCase()} yang rapi dan tepat waktu?\n\n${p.description}\n\nHubungi ${BUSINESS.name} untuk pesan atau tanya-tanya dulu.`,
-    (p) => `Menerima pesanan ${p.name.toLowerCase()} untuk perorangan, sekolah, dan instansi.\n\n${p.description}\n\nChat kami di WhatsApp untuk info lengkap.`,
-]
-
-let n = 0
-
-export async function generateCaption(product) {
-    await wait(900)
-    const text = TEMPLATES[n++ % TEMPLATES.length](product)
-    return { text, source: 'template' }
+// Caption acak dari template, tidak sama dengan draf sebelumnya.
+export function generateCaption(products, style, goal, previous = '') {
+    const [open, close] = TEXT[style]
+    const body = products.map((p) => `${p.name} (${priceLabel(p)})\n${p.description || ''}`).join('\n\n')
+    let text
+    do text = [goal.trim(), pick(open), body, pick(close)].filter(Boolean).join('\n\n')
+    while (text === previous)
+    return text
 }
