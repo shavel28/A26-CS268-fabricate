@@ -1,3 +1,5 @@
+from sqlalchemy.dialects.mysql import MEDIUMTEXT
+
 from app import db
 
 ID = db.BigInteger().with_variant(db.Integer, "sqlite")
@@ -136,4 +138,4 @@ class CatalogItem(db.Model):
     description = db.Column(db.Text)
     price_min = db.Column(db.Integer, nullable=False)
     price_max = db.Column(db.Integer, nullable=False)
-    image_url = db.Column(db.Text(16_000_000))
+    image_url = db.Column(db.Text().with_variant(MEDIUMTEXT, "mysql"))
