@@ -21,7 +21,7 @@ def get_dashboard():
 
         # Menghitung pesanan berdasarkan status
         waiting_orders = Order.query.filter_by(
-            status="menunggu"
+            status="baru"
         ).count()
 
         processing_orders = Order.query.filter_by(
