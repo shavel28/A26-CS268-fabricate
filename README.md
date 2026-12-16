@@ -1,94 +1,68 @@
 # 🧵 Fabricate: Smart Order and Digital Catalog for Ageng Konveksi
 
 🎓 Tim A26-CS268 · Asah 2026
+🌐 Live Demo: https://asah-fabricate.vercel.app/
 
 ## 📌 Tentang Proyek
 
-Fabricate adalah aplikasi web untuk UMKM **Ageng Konveksi** (Ibu Dintje, Kota Kediri).
+Fabricate adalah aplikasi berbasis web yang dibuat untuk membantu pencatatan pesanan, estimasi tenggat, dan katalog digital bagi UMKM Ageng Konveksi (Ibu Dintje, Kota Kediri).
 
-**⚠️ Masalah yang dihadapi**
-- Pesanan hanya diingat, sehingga jadwal sering terlambat atau berubah.
-- Promosi hanya dari mulut ke mulut.
+⚠️ Masalah yang Dihadapi
+- Pencatatan pesanan masih mengandalkan ingatan/manual, sehingga jadwal produksi sering terlambat atau berubah.
+- Promosi produk masih terbatas dari mulut ke mulut.
 
-**✨ Gunanya Fabricate**
-- Mencatat pesanan secara digital (tanggal, status, jumlah) supaya tidak ada yang terlewat.
-- Memberi saran tenggat pesanan baru berdasarkan data pesanan sebelumnya.
-- Menampilkan katalog produk secara digital untuk promosi.
-- Menampilkan dasbor analitik: berapa lama pengerjaan tiap produk, produk terlaris, dan kapan pesanan menumpuk.
+✨ Solusi yang Dihadirkan
+- Pencatatan Pesanan Digital: Menyimpan tanggal, status, dan jumlah pesanan secara terstruktur agar tidak ada yang terlewat.
+- Saran Tenggat Otomatis: Memberikan estimasi lama pengerjaan pesanan baru berdasarkan data historis.
+- Katalog Produk Digital: Mempermudah akses informasi produk untuk kebutuhan promosi publik.
+- Dasbor Analitik: Menampilkan durasi pengerjaan per produk, produk terlaris, dan deteksi hari dengan antrean padat.
+
+## 👥 Tim A26-CS268
+
+- Shava Selvia Ramadhani S (DS129B6X1656) – Data Science Specialist (Politeknik Negeri Jember)
+- Varel Hamigan A (DS223B6Y1749) – Data Science Specialist (UIN Sunan Kalijaga)
+- Tengku Farkhan Arsyad S (FS129B6Y1714) – AI Full-Stack Developer (Politeknik Negeri Jember)
+- Caroline Alverina (FS004B6X0365) – AI Full-Stack Developer (Institut Teknologi Sepuluh Nopember)[cite: 1]
 
 ## 📁 Struktur Folder
 
-```
 fabricate/
 ├── README.md
-├── data/            # data mentah dan hasil pemrosesan data
-├── data_science/    # kode analisis, model, dasbor, beserta data yang dipakainya
+├── data/            # Data mentah, notebook pembersihan data, dan dataset bersih
+├── data_science/    # Analisis, perbandingan model, dasbor Streamlit, dan kamus data
 └── web/
-    ├── frontend/    # tampilan aplikasi
-    └── backend/     # server dan basis data
-```
+    ├── frontend/    # Tampilan antarmuka aplikasi web dan katalog publik
+    └── backend/     # Server, basis data, dan integrasi model
 
-| Folder | Isinya | Dikerjakan oleh |
-|---|---|---|
-| `data/` | Data mentah dan hasil pemrosesan data | Tim Data Science (Varel) |
-| `data_science/` | Analisis, perbandingan model, dasbor Streamlit, dan data yang dipakainya (dataset bersih, foto nota, kamus data) | Tim Data Science (Shava) |
-| `web/frontend/` | Halaman dan tampilan yang dilihat pengguna | Tim Full-Stack (Caroline) |
-| `web/backend/` | Server, basis data, dan penghubung ke model | Tim Full-Stack (Farkhan) |
+## 📊 Data & Pemodelan
 
-## 👥 Tim dan Pembagian Tugas
+### Pembersihan Data (Data Wrangling)
+- Mengolah 332 baris data mentah (Data Gabungan: 24 nota asli tulisan tangan Ageng Konveksi + 308 data dummy) melalui wrangling_nota_ageng_konveksi.ipynb menjadi 308 baris data bersih (data_nota_ageng_konveksi_bersih.xlsx dan .csv).
+- Melakukan profiling, menghapus kolom total_dihitung, menghapus 8 baris duplikat, serta membuang 6 baris dummy yang kolom intinya masih kosong.
+- Menstandarisasi teks dan kategori (memperbaiki typo seperti Celna → Celana, Atsan Basket → Atasan Basket, KAUS → Kaos) serta mengisi nilai kosong berdasarkan referensi nota asli atau modus.
+- Menangani anomali dan outlier: mengoreksi harga satuan di luar rentang 0,3×–3× modus, menghitung ulang total_harga dan lama_hari, memperbaiki tanggal terbalik, menyesuaikan status Proses menjadi Selesai/Aktual (33 baris), serta menyaring pesanan > 200 pcs (6 baris) dan lama pengerjaan > 40 hari (4 baris).
 
-> 📝 Tiap anggota mengisi bagian "Yang dikerjakan" sendiri.
+### Analisis & Estimasi Tenggat
+- Menganalisis 24 nota asli untuk melihat lama pengerjaan tiap produk, pengaruh jumlah pesanan, produk terlaris, dan kepadatan antrean.
+- Pesanan ≤ 15 pcs rata-rata selesai dalam 10 hari, sedangkan pesanan > 15 pcs rata-rata dalam 13 hari.
+- Evaluasi 4 model menggunakan Leave-One-Out CV menunjukkan error terendah pada median per ukuran pesanan (MAE 1,81 hari), diikuti median per produk (1,98), Random Forest (2,16), dan Regresi Linear (2,52).
+- Model saran tenggat (model_estimasi.joblib) diintegrasikan ke alur aplikasi web, dilengkapi dasbor Streamlit (indikator, grafik tren, deteksi antrean, saran tenggat, filter, dan unggah CSV) serta kamus data (data_science/README.md).
+- Data asli diutamakan dan data dummy selalu diberi label; karena jumlah nota asli masih 24, hasil analisis perlu terus diverifikasi dengan data nota terbaru.
 
----
+## ▶️ Cara Menjalankan Secara Lokal
 
-### 📊 Tim Data Science
-Menyiapkan data dan menggali informasi dari data pesanan: apa yang bisa dipelajari dan apa yang bisa diprediksi.
+Pastikan perangkat sudah terpasang Python 3.10+ dan terhubung ke internet (untuk pemasangan pustaka awal dan dasbor Streamlit).
 
-#### 👩‍💻 Shava: Analisis dan Pemodelan
-Yang dikerjakan:
-- Merumuskan pertanyaan bisnis dan menganalisis 24 nota asli: lama pengerjaan tiap produk, pengaruh jumlah pesanan, produk terlaris, dan hari antrean padat.
-- Menemukan bahwa pesanan 15 pcs ke bawah rata-rata selesai dalam 10 hari dan pesanan di atas 15 pcs dalam 13 hari.
-- Membandingkan 4 model dengan Leave-One-Out CV. Hasil terbaik: median per ukuran pesanan (MAE 1,81 hari), lalu median per produk (1,98), Random Forest (2,16), dan Regresi Linear (2,52).
-- Membuat model saran tenggat (`model_estimasi.joblib`) yang diserahkan ke tim Full-Stack untuk dipasang di aplikasi.
-- Membuat dasbor Streamlit: indikator, grafik, antrean, saran tenggat, filter, dan unggah CSV.
-- Menyusun kamus data dan panduan menjalankan kode (`data_science/README.md`).
-- Data asli diutamakan; data dummy hanya untuk uji kode dan selalu diberi label.
-- Keterbatasan: nota asli baru 24, sehingga hasil perlu dikonfirmasi dengan nota baru.
+1. Jalankan skrip utama:
+   py jalankan.py          # Windows
+   python3 jalankan.py     # Mac / Linux
+2. Konfigurasi awal: Saat pertama kali dijalankan, masukkan kata sandi admin dan nomor WhatsApp (dapat diubah sewaktu-waktu di web/backend/.env).
+3. Akses aplikasi:
+   - Browser Laptop: Buka http://localhost:5000 dan masuk dengan username admin.
+   - Perangkat HP (Wi-Fi yang sama): Buka http://IP-LAPTOP:5000.
+   - Katalog Publik (tanpa login): Akses rute /katalog/publik.
 
-#### 🧑‍💻 Varel: Pemrosesan Data
-Yang dikerjakan:
--
-
----
-
-### 💻 Tim Full-Stack
-Membuat aplikasi web yang dipakai Ibu Dintje, dari tampilan sampai server.
-
-#### 🧑‍💻 Farkhan: Full-Stack
-Yang dikerjakan:
-- Bagian Back End
-
-#### 👩‍💻 Caroline: Full-Stack
-Yang dikerjakan:
-- Bagian Front End
-
-
-## ▶️ Cara Menjalankan
-
-Butuh Python 3.10 ke atas dan internet (untuk pemasangan pertama dan dasbor Streamlit).
-
-```
-py jalankan.py          # Mac/Linux: python3 jalankan.py
-```
-
-Pertama kali akan diminta kata sandi admin dan nomor WhatsApp. Buka http://localhost:5000, masuk dengan nama pengguna `admin`. Dari HP pada Wi-Fi yang sama: `http://IP-LAPTOP:5000`. Pengaturan bisa diubah di `web/backend/.env`.
-
-- Katalog publik: `/katalog/publik` (tanpa login).
-- Data awal: 24 nota asli dari `data_science/data/`; tanggal selesai nota dipakai sebagai tenggat.
-- Produk katalog awal dan harganya adalah contoh dari mockup. Ganti sebelum dibagikan.
-- Dasbor Streamlit membaca datanya sendiri, bukan database aplikasi.
-
-Web yang sudah dideploy menggunakan vercel:
-```
-https://asah-fabricate.vercel.app/
-```
+Catatan:
+- Data awal memuat 24 nota asli dari data_science/data/ dengan tanggal selesai nota sebagai acuan tenggat awal.
+- Produk dan harga awal pada katalog publik merupakan contoh mockup yang perlu diganti sebelum dibagikan ke pelanggan.
+- Dasbor Streamlit membaca sumber datanya sendiri secara terpisah dari basis data aplikasi web.
