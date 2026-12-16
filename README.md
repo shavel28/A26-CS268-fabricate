@@ -88,18 +88,7 @@ Pertama kali akan diminta kata sandi admin dan nomor WhatsApp. Buka http://local
 - Produk katalog awal dan harganya adalah contoh dari mockup. Ganti sebelum dibagikan.
 - Dasbor Streamlit membaca datanya sendiri, bukan database aplikasi.
 
-### Publikasi online di Vercel
-
-1. Buat database Postgres di neon.com (region Singapore), salin connection string-nya.
-2. Di folder `fabricate`: `npx vercel` (perlu Node.js; ikuti pertanyaannya, pengaturan bawaan).
-3. Di dashboard Vercel: Settings → Environment Variables: `DATABASE_URL`, `ADMIN_PASSWORD`, `SECRET_KEY` (teks acak panjang), `WA_NUMBER`.
-4. `npx vercel --prod`, lalu buka situsnya sekali. Tabel dan data awal dibuat otomatis.
-
-### Mengubah tampilan
-
+Web yang sudah dideploy menggunakan vercel:
 ```
-cd web/frontend
-npm install
-npm run dev      # http://localhost:5173 (backend tetap berjalan)
-npm run build    # perbarui dist
+https://asah-fabricate.vercel.app/
 ```
